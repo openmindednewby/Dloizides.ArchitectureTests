@@ -26,6 +26,15 @@ that assembly: the web assembly is `<Prefix>.Web` or `<Prefix>.API`, and the oth
 
 Built for xUnit 2.9.
 
+## Clean Architecture layout and mappers (2.0.0, breaking)
+
+`HouseRules<T>` adds three tests:
+- `Layout_WhenLayersChecked_HasAllFourLayers`: ARCH-LAYER-1 needs Domain (alias Core), Application (alias UseCases), Infrastructure and Web (alias API or Api) next to the web assembly.
+- `WebLayer_WhenDependenciesChecked_UsesInfrastructureOnlyInCompositionRoot`: only `Program` and `*ServiceCollectionExtensions` (and their nested types) may use Infrastructure types.
+- `AllLayers_WhenMappingChecked_UseNoReflectionMapper`: MAP-1 fails any type using AutoMapper, Mapster, ExpressMapper or TinyMapper; map by hand or with Mapperly.
+
+A service missing a layer or using a reflection mapper turns red on upgrade.
+
 ## Validator per request and tenant query filters
 
 `HouseRules<T>` also fails when a type used as the request of an endpoint (`Endpoint<TRequest, ...>`) in the service's layer assemblies has a property not named `*Id` and no FastEndpoints `Validator<T>` (PAT-REVIEW-15). A bare FluentValidation `AbstractValidator<T>` does not count: FastEndpoints only registers it with `IncludeAbstractValidators = true`, so it never runs. For tenant data, add `public sealed class TenantFilterTests : TenantFilterRules<WebMarker> { protected override IReadOnlyModel CreateModel() => ...context.Model; }`: it fails for every root entity declared in the service's own layer assemblies (package entities are skipped) with a `TenantId` property and no query filter (PAT-REVIEW-12).

@@ -15,8 +15,11 @@
     <ProjectReference Include="../../src/Dloizides.ArchitectureTests/Dloizides.ArchitectureTests.csproj" />
     <ProjectReference Include="../Fixtures/Clean.Web/Clean.Web.csproj" />
     <ProjectReference Include="../Fixtures/Dirty.Domain/Dirty.Domain.csproj" />
+    <ProjectReference Include="../Fixtures/Leaky.Web/Leaky.Web.csproj" />
     <ProjectReference Include="../Fixtures/Mvc.Service/Mvc.Service.csproj" />
     <ProjectReference Include="../Fixtures/Reimplementing.Service/Reimplementing.Service.csproj" />
+    <ProjectReference Include="../Fixtures/Shop.API/Shop.API.csproj" />
+    <ProjectReference Include="../Fixtures/Thin.API/Thin.API.csproj" />
   </ItemGroup>
 
 </Project>
