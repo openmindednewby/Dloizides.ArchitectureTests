@@ -65,3 +65,11 @@ All four take `Exemptions` as a baseline of known offenders (`new ArchitectureEx
 [Fact]
 public void Service_WhenPackagesChecked_ReimplementsNone() => ReimplementedPackageRules.AssertNone(typeof(Program).Assembly);
 ```
+
+## Third-party scope and shrink-only baseline (2.0.0)
+
+`ThirdParty_WhenScopesChecked_IsUsedOnlyInItsScopedLayers` (rule `ThirdParty_OnlyThroughWrapper`, DEP-GOV-1 wrapper rule): a `dependency-allowlist.json` nuget entry may carry `"scope": ["Infrastructure"]` (values `Domain`, `Application`, `Infrastructure`, `Web`); any type in another layer that uses a type of that package fails. A key ending in `*` matches type names by prefix, any other key by namespace. Wire it with `protected override IEnumerable<ThirdPartyScope> ThirdPartyScopes => ThirdPartyScope.FromAllowlist(File.ReadAllText(path));`.
+
+Baseline: `protected override string? BaselinePath => "<repo>/architecture-baseline.json";` freezes today's findings per rule. A finding not in the file fails its rule; an entry no longer found fails `Baseline_WhenFindingsChecked_HasNoStaleEntry`, so the file only shrinks. Generate or shrink it with:
+
+`DLOIZIDES_ARCH_BASELINE_WRITE_ENABLED=true dotnet test --filter "FullyQualifiedName~Baseline_WhenWriteEnabled_WritesEveryCurrentFinding"`

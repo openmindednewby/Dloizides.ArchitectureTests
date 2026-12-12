@@ -73,4 +73,24 @@ public sealed class ServiceArchitecture
                 .Select(dependency => $"{type.FullName} uses {dependency.Target.FullName}: MAP-1 \"No reflection-based mappers\", map by hand or with Mapperly"))
             .Distinct(StringComparer.Ordinal)
             .ToArray();
+
+    /// <summary>Describes every type that uses a scoped third-party package outside the package's layers.</summary>
+    public IReadOnlyList<string> ThirdPartyViolations(IEnumerable<ThirdPartyScope> scopes)
+    {
+        var scoped = scopes.ToArray();
+        if (scoped.Length == 0)
+            return [];
+        return Layers
+            .SelectMany(pair => ThirdPartyViolationsIn(pair.Key, pair.Value, scoped))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    private IEnumerable<string> ThirdPartyViolationsIn(ServiceLayer layer, Assembly[] assemblies, ThirdPartyScope[] scoped) =>
+        Types().That().ResideInAssembly(assemblies[0], assemblies[1..]).GetObjects(_architecture)
+            .SelectMany(type => type.Dependencies
+                .Select(dependency => dependency.Target.FullName)
+                .SelectMany(target => scoped
+                    .Where(scope => scope.Matches(target) && !scope.Layers.Contains(layer))
+                    .Select(scope => $"{type.FullName} uses {target}: ThirdParty_OnlyThroughWrapper, {scope.Package} is scoped to {string.Join(", ", scope.Layers)}, not {layer}")));
 }
