@@ -44,7 +44,7 @@ public sealed class ServiceArchitectureTests
 
         Assert.Equal("Clean.Core", layers[ServiceLayer.Domain]);
         Assert.Equal("Clean.UseCases", layers[ServiceLayer.Application]);
-        Assert.False(layers.ContainsKey(ServiceLayer.Infrastructure));
+        Assert.Equal("Clean.Infrastructure", layers[ServiceLayer.Infrastructure]);
     }
 
     [Fact]

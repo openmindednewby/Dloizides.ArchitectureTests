@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><IsPackable>false</IsPackable></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../Dirty.Infrastructure/Dirty.Infrastructure.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Dirty.Infrastructure/Dirty.Infrastructure.csproj" /><ProjectReference Include="../FakeMessaging/FakeMessaging.csproj" /></ItemGroup>
 </Project>

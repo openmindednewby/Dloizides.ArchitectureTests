@@ -26,6 +26,15 @@ that assembly: the web assembly is `<Prefix>.Web` or `<Prefix>.API`, and the oth
 
 Built for xUnit 2.9.
 
+## Clean Architecture layout and mappers (2.0.0, breaking)
+
+`HouseRules<T>` adds three tests:
+- `Layout_WhenLayersChecked_HasAllFourLayers`: ARCH-LAYER-1 needs Domain (alias Core), Application (alias UseCases), Infrastructure and Web (alias API or Api) next to the web assembly.
+- `WebLayer_WhenDependenciesChecked_UsesInfrastructureOnlyInCompositionRoot`: only `Program` and `*ServiceCollectionExtensions` (and their nested types) may use Infrastructure types.
+- `AllLayers_WhenMappingChecked_UseNoReflectionMapper`: MAP-1 fails any type using AutoMapper, Mapster, ExpressMapper or TinyMapper; map by hand or with Mapperly.
+
+A service missing a layer or using a reflection mapper turns red on upgrade.
+
 ## Validator per request and tenant query filters
 
 `HouseRules<T>` also fails when a type used as the request of an endpoint (`Endpoint<TRequest, ...>`) in the service's layer assemblies has a property not named `*Id` and no FastEndpoints `Validator<T>` (PAT-REVIEW-15). A bare FluentValidation `AbstractValidator<T>` does not count: FastEndpoints only registers it with `IncludeAbstractValidators = true`, so it never runs. For tenant data, add `public sealed class TenantFilterTests : TenantFilterRules<WebMarker> { protected override IReadOnlyModel CreateModel() => ...context.Model; }`: it fails for every root entity declared in the service's own layer assemblies (package entities are skipped) with a `TenantId` property and no query filter (PAT-REVIEW-12).
@@ -56,3 +65,11 @@ All four take `Exemptions` as a baseline of known offenders (`new ArchitectureEx
 [Fact]
 public void Service_WhenPackagesChecked_ReimplementsNone() => ReimplementedPackageRules.AssertNone(typeof(Program).Assembly);
 ```
+
+## Third-party scope and shrink-only baseline (2.0.0)
+
+`ThirdParty_WhenScopesChecked_IsUsedOnlyInItsScopedLayers` (rule `ThirdParty_OnlyThroughWrapper`, DEP-GOV-1 wrapper rule): a `dependency-allowlist.json` nuget entry may carry `"scope": ["Infrastructure"]` (values `Domain`, `Application`, `Infrastructure`, `Web`); any type in another layer that uses a type of that package fails. A key ending in `*` matches type names by prefix, any other key by namespace. Wire it with `protected override IEnumerable<ThirdPartyScope> ThirdPartyScopes => ThirdPartyScope.FromAllowlist(File.ReadAllText(path));`.
+
+Baseline: `protected override string? BaselinePath => "<repo>/architecture-baseline.json";` freezes today's findings per rule. A finding not in the file fails its rule; an entry no longer found fails `Baseline_WhenFindingsChecked_HasNoStaleEntry`, so the file only shrinks. Generate or shrink it with:
+
+`DLOIZIDES_ARCH_BASELINE_WRITE_ENABLED=true dotnet test --filter "FullyQualifiedName~Baseline_WhenWriteEnabled_WritesEveryCurrentFinding"`
